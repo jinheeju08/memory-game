@@ -59,13 +59,13 @@ const yokaiData = [
     desc: '아부라야 온천장의 보일러실을 담당하는 여섯 팔의 노인이다.', 
     image: 'images/가마지.png' 
   },
-   { 
+  { 
     id: 'ganguisin', 
     name: '강의신', 
     desc: '쓰레기로 인해 오물의 신으로 오해를 받았었다.', 
     image: 'images/강의신.png'
   },
-   { 
+  { 
     id: 'haku', 
     name: '하쿠', 
     desc: '진짜 정체는 니기하야미 코하쿠누시로 코하쿠 강의 신이자 강의 정령이다.', 
@@ -74,11 +74,12 @@ const yokaiData = [
 ];
 
 const difficultyConfig = {
-  easy: { label: '쉬움 · 2 × 4 / 4쌍', pairs: 4, columns: 4 },
-  normal: { label: '중간 · 3 × 4 / 6쌍', pairs: 6, columns: 4 },
-  hard: { label: '어려움 · 4 × 4 / 8쌍', pairs: 8, columns: 4 }
+  easy: { label: '쉬움 · 2 × 4 / 4쌍', pairs: 4, columns: 4, rows: 2 },
+  normal: { label: '중간 · 3 × 4 / 6쌍', pairs: 6, columns: 4, rows: 3 },
+  hard: { label: '어려움 · 4 × 4 / 8쌍', pairs: 8, columns: 4, rows: 4 }
 };
 
+// 도감 화면(gallery)이 추가되었습니다.
 const screens = { 
   start: document.querySelector('#start-screen'), 
   difficulty: document.querySelector('#difficulty-screen'), 
@@ -108,6 +109,8 @@ let matchedPairs = 0;
 let moves = 0;
 let elapsedSeconds = 0;
 let timerId = null;
+let previewTimeoutId = null;
+let mismatchTimeoutId = null;
 let isPaused = false;
 
 function shuffle(items) {
@@ -129,6 +132,25 @@ function updateStats() {
   progressBar.style.width = `${(matchedPairs / difficultyConfig[currentDifficulty].pairs) * 100}%`;
 }
 
+function fitCards() {
+  const config = difficultyConfig[currentDifficulty];
+  if (!config || !cardGrid.clientWidth || !cardGrid.clientHeight) return;
+
+  const styles = getComputedStyle(cardGrid);
+  const columnGap = parseFloat(styles.columnGap) || 0;
+  const rowGap = parseFloat(styles.rowGap) || 0;
+  const widthLimit = (cardGrid.clientWidth - columnGap * (config.columns - 1)) / config.columns;
+  const heightLimit = (cardGrid.clientHeight - rowGap * (config.rows - 1)) * 3 / (4 * config.rows);
+  const cardSize = Math.max(0, Math.min(widthLimit, heightLimit));
+
+  cardGrid.style.setProperty('--card-size', `${cardSize}px`);
+}
+
+const boardResizeObserver = new ResizeObserver(fitCards);
+boardResizeObserver.observe(screens.game);
+boardResizeObserver.observe(cardGrid);
+window.addEventListener('resize', fitCards);
+
 function createCard(yokai, index) {
   const card = document.createElement('button');
   card.type = 'button';
@@ -148,40 +170,61 @@ function createCard(yokai, index) {
   return card;
 }
 
+function stopTimer() {
+  clearInterval(timerId);
+  clearTimeout(previewTimeoutId);
+  clearTimeout(mismatchTimeoutId);
+  timerId = null;
+  previewTimeoutId = null;
+  mismatchTimeoutId = null;
+}
+
+function startTimer() {
+  if (timerId) return; // 이미 돌고 있으면 중복 실행 방지
+  timerId = setInterval(() => {
+    if (!isPaused) {
+      elapsedSeconds += 1;
+      updateStats();
+    }
+  }, 1000);
+}
+
 function createBoard(difficulty) {
+  stopTimer(); // 이전 게임의 타이머와 대기 중인 예약을 모두 정리
+
   currentDifficulty = difficulty;
   const config = difficultyConfig[difficulty];
   const selected = shuffle(yokaiData).slice(0, config.pairs);
   cards = shuffle([...selected, ...selected]);
   firstCard = null;
-  locked = true;
+  locked = true; // 카드를 보여주는 동안 클릭 잠금
   matchedPairs = 0;
   moves = 0;
   elapsedSeconds = 0;
   isPaused = false;
   document.querySelector('#difficulty-label').textContent = config.label;
   pairsCount.textContent = config.pairs;
-  cardGrid.className = `card-grid columns-${config.columns}`;
-  
+  cardGrid.className = `card-grid columns-${config.columns} rows-${config.rows}`;
+
+  // 카드를 생성하고 화면에 추가
   const cardElements = cards.map(createCard);
   cardGrid.replaceChildren(...cardElements);
-  
+
+  // 생성된 모든 카드를 앞면으로 뒤집기
   cardElements.forEach(card => card.classList.add('is-face-up'));
-  
+
   updateStats();
   showScreen('game');
-  clearInterval(timerId);
-  
-  setTimeout(() => {
+  requestAnimationFrame(fitCards);
+
+  // 3초 동안 카드 공개 → 카드 뒤집어 덮기 → 뒤집힘이 끝난 뒤 타이머 시작
+  previewTimeoutId = setTimeout(() => {
     cardElements.forEach(card => card.classList.remove('is-face-up'));
-    locked = false;
-    
-    timerId = setInterval(() => { 
-      if (!isPaused) { 
-        elapsedSeconds += 1; 
-        updateStats(); 
-      } 
-    }, 1000);
+    previewTimeoutId = setTimeout(() => {
+      locked = false;
+      previewTimeoutId = null;
+      startTimer();
+    }, 650); // CSS 뒤집기 transition(.65s)과 시간을 맞춤
   }, 3000);
 }
 
@@ -211,6 +254,7 @@ function handleCardClick(card) {
     firstCard.classList.add('is-matched');
     secondCard.classList.add('is-matched');
     
+    // 맞춘 두 카드 모두에 상세 설명 데이터와 요소를 똑같이 넣어줍니다.
     [firstCard, secondCard].forEach(matchedCard => {
       matchedCard.dataset.detailReady = 'true';
       if (!matchedCard.querySelector('.detail-content')) {
@@ -227,7 +271,13 @@ function handleCardClick(card) {
     if (matchedPairs === difficultyConfig[currentDifficulty].pairs) setTimeout(showCompleteModal, 650);
   } else {
     locked = true;
-    setTimeout(() => { firstCard.classList.remove('is-face-up'); secondCard.classList.remove('is-face-up'); firstCard = null; locked = false; }, 850);
+    mismatchTimeoutId = setTimeout(() => {
+      firstCard.classList.remove('is-face-up');
+      secondCard.classList.remove('is-face-up');
+      firstCard = null;
+      locked = false;
+      mismatchTimeoutId = null;
+    }, 850);
   }
 }
 
@@ -243,6 +293,7 @@ function openPauseModal() {
 }
 
 function showCompleteModal() {
+  stopTimer();
   modalMode = 'game';
   isPaused = true;
   modalTitle.textContent = 'All Clear';
@@ -255,9 +306,10 @@ function showCompleteModal() {
 }
 
 function closeModal() { modal.classList.add('hidden'); isPaused = false; }
-function goToDifficulty() { clearInterval(timerId); closeModal(); showScreen('difficulty'); }
-function goHome() { clearInterval(timerId); closeModal(); showScreen('start'); }
+function goToDifficulty() { stopTimer(); closeModal(); showScreen('difficulty'); }
+function goHome() { stopTimer(); closeModal(); showScreen('start'); }
 
+/* === 이벤트 리스너 === */
 document.querySelector('#start-button').addEventListener('click', () => showScreen('difficulty'));
 document.querySelector('#difficulty-back').addEventListener('click', () => showScreen('start'));
 document.querySelectorAll('[data-difficulty]').forEach(button => button.addEventListener('click', () => beginGame(button.dataset.difficulty)));
@@ -266,16 +318,22 @@ document.querySelector('#game-back').addEventListener('click', openPauseModal);
 document.querySelector('#restart-button').addEventListener('click', () => createBoard(currentDifficulty));
 
 modalPrimary.addEventListener('click', () => {
+
+  // 도감 모달일 때
   if (modalMode === 'gallery') {
     closeModal();
     modalSecondary.classList.remove('hidden');
     return;
   }
+
+  // 게임 완료 모달일 때
   if (!modalResult.classList.contains('hidden')) {
     closeModal();
     beginGame(currentDifficulty);
     return;
   }
+
+  // 일시정지 모달일 때
   closeModal();
 });
 
@@ -283,6 +341,9 @@ modalSecondary.addEventListener('click', () => {
   if (modalResult.classList.contains('hidden')) goToDifficulty(); 
   else goHome(); 
 });
+
+
+/* === 도감(Gallery) 관련 코드 수정 === */
 
 function initGallery() {
   const galleryGrid = document.querySelector('#gallery-grid');
@@ -296,6 +357,7 @@ function initGallery() {
       <h3>${yokai.name}</h3>
     `;
     
+    // 카드를 클릭했을 때 그림과 커진 글씨가 모달창에 뜨도록 설정
     item.addEventListener('click', () => {
       modalMode = 'gallery';
       modalSecondary.classList.add('hidden');
@@ -303,13 +365,14 @@ function initGallery() {
       modalMessage.textContent = yokai.desc;
       modalResult.classList.add('hidden');
       modalPrimary.textContent = '확인';
-      modalSecondary.classList.add('hidden');
+      modalSecondary.classList.add('hidden'); // '그만하기' 버튼 숨기기
       
+      // 모달창 제목(h2) 위에 이미지가 없으면 추가하고, 있으면 이미지를 바꿔치기
       let modalImg = modal.querySelector('.modal-gallery-img');
       if (!modalImg) {
         modalImg = document.createElement('img');
         modalImg.className = 'modal-gallery-img';
-        modalTitle.before(modalImg);
+        modalTitle.before(modalImg); // h2 태그 바로 위에 이미지 삽입
       }
       modalImg.src = yokai.image;
       modalImg.alt = yokai.name;
@@ -321,11 +384,13 @@ function initGallery() {
   });
 }
 
+// 메인 화면에서 '신령·요괴 도감 보러가기' 버튼 클릭 시
 document.querySelector('#gallery-button').addEventListener('click', () => {
   initGallery(); 
   showScreen('gallery'); 
 });
 
+// 도감 화면에서 '처음으로(뒤로가기)' 버튼 클릭 시
 document.querySelector('#gallery-back').addEventListener('click', () => {
   showScreen('start'); 
 });
