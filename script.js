@@ -205,6 +205,7 @@ function createBoard(difficulty) {
   document.querySelector('#difficulty-label').textContent = config.label;
   pairsCount.textContent = config.pairs;
   cardGrid.className = `card-grid columns-${config.columns} rows-${config.rows}`;
+  cardGrid.style.setProperty('--rows', config.rows);
 
   // 카드를 생성하고 화면에 추가
   const cardElements = cards.map(createCard);
