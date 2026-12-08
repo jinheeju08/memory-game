@@ -1,75 +1,75 @@
 const yokaiData = [
-  { 
-    id: 'otorisama', 
-    name: '오토리사마', 
-    desc: '병아리의 신. 닭이 되지 못하고 죽은 병아리들을 기억하기 위해 만들어진 신이다.', 
-    image: 'images/오토리사마.png'
+  {
+    id: 'kappa',
+    name: '캇파',
+    desc: '머리 위 접시에 물을 담고 있는 물가의 요괴로, 스모를 좋아한다고 전해진다.',
+    image: 'images/캇파.png'
   },
-  { 
-    id: 'onamasama', 
-    name: '오나마사마', 
-    desc: '붉고 푸른 오니. 일년에 1번 집을 찾아가 게으름뱅이들을 혼내준다.', 
-    image: 'images/오나마사마.png' 
+  {
+    id: 'tengu',
+    name: '텐구',
+    desc: '긴 코와 날개를 가진 산의 요괴로, 수행자를 가르치거나 혼내는 존재로 그려진다.',
+    image: 'images/텐구.png'
   },
-  { 
-    id: 'susuwatari', 
-    name: '스스와타리', 
-    desc: '숯 검둥이의 신. 숯 검둥이가 오랜 세월을 거쳐 정령이 되어 탄생하였다.', 
-    image: 'images/스스와타리.png'
+  {
+    id: 'kyubi',
+    name: '구미호',
+    desc: '꼬리가 여러 개 달린 여우로, 오래 살수록 꼬리가 늘어나며 사람을 홀린다고 한다.',
+    image: 'images/구미호.png'
   },
-  { 
-    id: 'kasugasama', 
-    name: '카스가사마', 
-    desc: '카스가타이샤 신사의 신. 일본 각지에 있는 신들이 배를 타고 모인다.', 
-    image: 'images/카스가사마.png'
+  {
+    id: 'yuki-onna',
+    name: '유키온나',
+    desc: '눈 내리는 밤에 나타나는 아름다운 여인으로, 길 잃은 사람에게 숨결을 내뿜는다고 전해진다.',
+    image: 'images/유키온나.png'
   },
-  { 
-    id: 'frog', 
-    name: '개구리 관리자', 
-    desc: '아부라야 온천장의 일꾼 개구리이다.', 
-    image: 'images/개구리관리자.png' 
+  {
+    id: 'zashiki-warashi',
+    name: '자시키와라시',
+    desc: '집안에 머무는 어린아이 모습의 가택신으로, 머무는 집에 복을 가져온다고 여겨진다.',
+    image: 'images/자시키와라시.png'
   },
-  { 
-    id: 'oshirasama', 
-    name: '오시라사마', 
-    desc: '무의 신, 농업의 신. 인간을 좋아하고 선량한 신이다.', 
-    image: 'images/오시라사마.png' 
+  {
+    id: 'rokurokubi',
+    name: '로쿠로쿠비',
+    desc: '낮에는 평범한 여인이지만 밤이면 목이 길게 늘어나는 요괴다.',
+    image: 'images/로쿠로쿠비.png'
   },
-  { 
-    id: 'ushionisama', 
-    name: '우시오니사마', 
-    desc: '머리는 소, 몸통은 오니의 형태를 가진 신이다.', 
-    image: 'images/우시오니사마.png' 
+  {
+    id: 'tsukumogami',
+    name: '쓰쿠모가미',
+    desc: '백 년 된 물건에 깃든 혼령으로, 오래 쓰인 물건이 요괴로 변한 것이다.',
+    image: 'images/쓰쿠모가미.png'
   },
-  { 
-    id: 'okusaresama', 
-    name: '오쿠사레사마', 
-    desc: '오물신. 이름있는 강의 신이었지만 쓰레기로 인해 오물신이 되어버렸다.', 
-    image: 'images/오물신.png'
+  {
+    id: 'oni',
+    name: '오니',
+    desc: '뿔과 송곳니를 가진 거인형 요괴로, 악귀를 상징하면서도 힘이 센 존재로 그려진다.',
+    image: 'images/오니.png'
   },
-  { 
-    id: 'kaonashi', 
-    name: '가오나시', 
-    desc: '얼굴이 없는 요괴. 타인의 욕망을 흡수하고 외로움을 타는 존재이다.', 
-    image: 'images/가오나시.png'
+  {
+    id: 'yamauba',
+    name: '야마우바',
+    desc: '산속에 사는 늙은 여인의 요괴로, 길 가는 사람을 잡아먹는다는 이야기가 있다.',
+    image: 'images/야마우바.png'
   },
-  { 
-    id: 'kamaji', 
-    name: '가마지', 
-    desc: '아부라야 온천장의 보일러실을 담당하는 여섯 팔의 노인이다.', 
-    image: 'images/가마지.png' 
+  {
+    id: 'nue',
+    name: '누에',
+    desc: '원숭이 얼굴, 너구리 몸통, 뱀 꼬리를 가진 괴물로, 밤에 나타나 사람을 불안하게 한다.',
+    image: 'images/누에.png'
   },
-  { 
-    id: 'ganguisin', 
-    name: '강의신', 
-    desc: '쓰레기로 인해 오물의 신으로 오해를 받았었다.', 
-    image: 'images/강의신.png'
+  {
+    id: 'nurerei-onna',
+    name: '누레온나',
+    desc: '머리카락이 길게 늘어져 있는 여인 요괴로, 젖은 머리로 사람을 놀라게 한다고 전해진다.',
+    image: 'images/누레온나.png'
   },
-  { 
-    id: 'haku', 
-    name: '하쿠', 
-    desc: '진짜 정체는 니기하야미 코하쿠누시로 코하쿠 강의 신이자 강의 정령이다.', 
-    image: 'images/하쿠.png' 
+  {
+    id: 'tanuki',
+    name: '타누키',
+    desc: '너구리가 둔갑해 사람을 속이는 요괴로, 장난스럽고 익살스러운 이야기가 많다.',
+    image: 'images/타누키.png'
   }
 ];
 
